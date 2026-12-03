@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guardião Sistemas — gestão de atendimentos para clínicas e profissionais de saúde</title>
+<meta name="description" content="Sistema completo de gestão de atendimentos: prontuário com fotos, agenda, tratamentos em sessões, contratos assinados pelo celular, portal do paciente, financeiro e ponto da equipe.">
+<meta name="author" content="Wendel Trindade — oficial.respostas@gmail.com">
+<meta name="theme-color" content="#1b2a4a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🛡️</text></svg>">
+<style>
+:root{
+  --navy:#1b2a4a; --navy-2:#24365c; --navy-3:#0f1a30;
+  --ouro:#c9a227; --ouro-claro:#e8c86a; --ouro-esc:#8a6a1f;
+  --papel:#ffffff; --fundo:#f5f6f9; --borda:#e3e6ed;
+  --texto:#1f2430; --cinza:#646b7a; --cinza-claro:#9aa1b0;
+  --verde:#2f7d4f; --verde-claro:#e9f4ed;
+  --raio:18px; --sombra:0 1px 2px rgba(27,42,74,.05),0 14px 40px rgba(27,42,74,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--papel);color:var(--texto);
+  font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+h1,h2,h3{margin:0;line-height:1.2;letter-spacing:-.4px}
+p{margin:0 0 14px}
+a{color:inherit}
+.container{max-width:1120px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:13px 22px;font-weight:700;
+  text-decoration:none;border:1.5px solid transparent;cursor:pointer;font-size:15.5px;transition:.16s}
+.btn.ouro{background:linear-gradient(135deg,var(--ouro-claro),var(--ouro));color:#20242a}
+.btn.ouro:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(201,162,39,.35)}
+.btn.linha{border-color:rgba(255,255,255,.4);color:#fff}
+.btn.linha:hover{background:rgba(255,255,255,.12)}
+.btn.escura{background:var(--navy);color:#fff}
+.btn.escura:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(27,42,74,.3)}
+.btn.verde{background:var(--verde);color:#fff}
+
+/* topo */
+header{position:sticky;top:0;z-index:50;background:rgba(27,42,74,.97);backdrop-filter:blur(8px);color:#fff}
+.nav{display:flex;align-items:center;gap:16px;padding:12px 0}
+.marca{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;text-decoration:none}
+.marca .esc{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--ouro-claro),var(--ouro));
+  display:flex;align-items:center;justify-content:center;font-size:18px}
+.marca small{display:block;font-weight:500;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#9aa6bd}
+.links{display:flex;gap:4px;margin-left:auto;align-items:center}
+.links a{padding:8px 13px;border-radius:9px;text-decoration:none;font-size:14.5px;color:#cdd4e2;font-weight:600}
+.links a:hover{background:rgba(255,255,255,.1);color:#fff}
+.links .btn{margin-left:6px;padding:9px 16px;font-size:14.5px}
+
+/* herói */
+.heroi{background:linear-gradient(160deg,var(--navy) 0%,var(--navy-3) 100%);color:#fff;padding:72px 0 86px;position:relative;overflow:hidden}
+.heroi::after{content:"";position:absolute;right:-140px;top:-120px;width:480px;height:480px;border-radius:50%;
+  background:radial-gradient(circle,rgba(201,162,39,.2),transparent 68%)}
+.heroi .container{position:relative;z-index:1}
+.tag{display:inline-block;background:rgba(201,162,39,.18);border:1px solid rgba(201,162,39,.45);color:var(--ouro-claro);
+  border-radius:99px;padding:5px 15px;font-size:13px;font-weight:700;margin-bottom:18px}
+.heroi h1{font-size:clamp(30px,5vw,47px);max-width:17ch}
+.heroi .sub{font-size:clamp(16.5px,2.2vw,20px);color:#c3cbdb;max-width:56ch;margin:16px 0 26px}
+.heroi .acoes{display:flex;gap:12px;flex-wrap:wrap}
+.heroi .nota{margin-top:18px;font-size:13.5px;color:#9aa6bd}
+.provas{display:flex;gap:26px;flex-wrap:wrap;margin-top:40px;padding-top:26px;border-top:1px solid rgba(255,255,255,.14)}
+.provas div b{display:block;font-size:24px;color:var(--ouro-claro)}
+.provas div span{font-size:13px;color:#9aa6bd}
+
+/* seções */
+section{padding:72px 0}
+section.cinza{background:var(--fundo)}
+.cab-sec{max-width:62ch;margin-bottom:38px}
+.cab-sec .et{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ouro-esc);font-weight:800;margin-bottom:10px}
+.cab-sec h2{font-size:clamp(24px,3.6vw,34px)}
+.cab-sec p{margin-top:12px;color:var(--cinza);font-size:17px}
+
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.card{background:var(--papel);border:1px solid var(--borda);border-radius:var(--raio);padding:22px;box-shadow:var(--sombra)}
+.card .ic{width:44px;height:44px;border-radius:12px;background:var(--fundo);display:flex;align-items:center;
+  justify-content:center;font-size:21px;margin-bottom:13px;border:1px solid var(--borda)}
+.card h3{font-size:17.5px;margin-bottom:7px}
+.card p{color:var(--cinza);font-size:15px;margin:0}
+
+.dores{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.dor{border-left:3px solid #d9534f;padding:4px 0 4px 16px}
+.dor b{display:block;margin-bottom:4px}
+.dor span{color:var(--cinza);font-size:15px}
+
+.passos{counter-reset:p;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}
+.passo{position:relative;padding-top:46px}
+.passo::before{counter-increment:p;content:counter(p);position:absolute;top:0;left:0;width:36px;height:36px;
+  border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+.passo h3{font-size:17px;margin-bottom:6px}
+.passo p{color:var(--cinza);font-size:15px;margin:0}
+
+/* marca branca */
+.marcas{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px;margin-top:8px}
+.mini{border:1px solid var(--borda);border-radius:15px;overflow:hidden;background:#fff;box-shadow:var(--sombra)}
+.mini .t{padding:13px 15px;color:#fff;display:flex;align-items:center;gap:10px}
+.mini .t .b{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.25);display:flex;
+  align-items:center;justify-content:center;font-size:15px}
+.mini .t b{display:block;font-size:14px}
+.mini .t small{font-size:10.5px;opacity:.85}
+.mini .c{padding:13px 15px}
+.mini .bt{display:inline-block;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;color:#fff}
+.mini .ln{height:7px;border-radius:99px;background:#ecedf1;margin-top:9px}
+.mini .ln.c{width:58%}
+
+/* planos */
+.planos{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:18px;align-items:start}
+.plano{background:#fff;border:1px solid var(--borda);border-radius:var(--raio);padding:24px;box-shadow:var(--sombra);position:relative}
+.plano.destaque{border:2px solid var(--ouro);box-shadow:0 18px 44px rgba(201,162,39,.2)}
+.plano .fita{position:absolute;top:-13px;left:24px;background:var(--ouro);color:#20242a;border-radius:99px;
+  padding:3px 13px;font-size:12px;font-weight:800}
+.plano h3{font-size:19px}
+.plano .preco{font-size:33px;font-weight:800;margin:10px 0 2px}
+.plano .preco.sob{font-size:23px;letter-spacing:.01em}
+.portas{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:16px;margin-top:8px}
+.porta{background:#fff;border:1px solid #e2e8f0;border-top:4px solid #c9a227;border-radius:16px;
+  padding:22px 20px;display:flex;flex-direction:column;box-shadow:0 2px 12px rgba(20,37,64,.06)}
+.porta .ico{font-size:30px;line-height:1;margin-bottom:10px}
+.porta h3{font-size:18px;margin:0 0 4px;color:#142540}
+.porta .quem{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:#9c7d1b;margin-bottom:10px}
+.porta p{font-size:14.5px;color:#54637a;margin:0 0 16px;flex:1;line-height:1.6}
+.porta .btn{width:100%;justify-content:center}
+.porta .chave{background:#f6f8fb;border:1px dashed #c3cedd;border-radius:9px;padding:8px 10px;
+  font-size:12.5px;color:#54637a;margin-bottom:12px}
+.porta .chave b{color:#142540}
+.plano .preco span{font-size:15px;font-weight:600;color:var(--cinza)}
+.plano .obs{color:var(--cinza);font-size:14px;margin-bottom:16px}
+.plano ul{list-style:none;margin:0 0 20px;padding:0}
+.plano li{padding:6px 0 6px 25px;position:relative;font-size:15px}
+.plano li::before{content:"✓";position:absolute;left:0;color:var(--verde);font-weight:800}
+.plano .btn{width:100%;justify-content:center}
+
+/* faq */
+details{border:1px solid var(--borda);border-radius:13px;padding:0;margin-bottom:10px;background:#fff}
+summary{cursor:pointer;padding:15px 18px;font-weight:700;list-style:none;display:flex;align-items:center;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;color:var(--ouro-esc);font-size:21px;font-weight:700}
+details[open] summary::after{content:"−"}
+details .resp{padding:0 18px 16px;color:var(--cinza);font-size:15.5px}
+
+/* chamada final */
+.cta{background:linear-gradient(160deg,var(--navy-2),var(--navy-3));color:#fff;border-radius:24px;padding:46px 34px;text-align:center}
+.cta h2{font-size:clamp(23px,3.4vw,31px);margin-bottom:12px}
+.cta p{color:#c3cbdb;max-width:52ch;margin:0 auto 22px}
+.cta .acoes{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+footer{background:var(--navy-3);color:#9aa6bd;padding:40px 0 30px;margin-top:70px;font-size:14.5px}
+footer .fin{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+footer b{color:#fff}
+footer a{color:var(--ouro-claro);text-decoration:none}
+footer .leg{margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,255,.12);font-size:13px}
+
+.zap{position:fixed;right:18px;bottom:18px;z-index:60;background:#25d366;color:#fff;border-radius:99px;
+  padding:13px 19px;font-weight:700;text-decoration:none;box-shadow:0 12px 30px rgba(37,211,102,.4);display:flex;gap:8px;align-items:center}
+@media (max-width:860px){
+  .links a:not(.btn){display:none}
+  section{padding:54px 0}
+  .heroi{padding:52px 0 62px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a class="marca" href="#topo"><span class="esc">🛡️</span>
+      <span>Guardião Sistemas<small>gestão para a saúde</small></span></a>
+    <nav class="links">
+      <a href="#recursos">Recursos</a>
+      <a href="#entradas">Demonstração</a>
+      <a href="#como">Como funciona</a>
+      <a href="#planos">Planos</a>
+      <a href="#duvidas">Dúvidas</a>
+      <a class="btn ouro" href="sistema.html">Ver demonstração</a>
+    </nav>
+  </div>
+</header>
+
+<div class="heroi" id="topo">
+  <div class="container">
+    <span class="tag">Demonstração aberta · sem cadastro</span>
+    <h1>O sistema que organiza o atendimento, do agendamento ao recebimento</h1>
+    <p class="sub">Prontuário com fotos, agenda, tratamentos em sessões, contratos assinados pelo celular,
+      portal para o paciente, controle financeiro e ponto da equipe. Tudo num lugar só, com a sua marca.</p>
+    <div class="acoes">
+      <a class="btn ouro" href="sistema.html">▶ Entrar na demonstração</a>
+      <a class="btn linha" href="#planos">Ver planos</a>
+    </div>
+    <p class="nota">A demonstração abre com dados fictícios. Mexa à vontade: nada ali é real.</p>
+    <div class="provas">
+      <div><b>9</b><span>módulos no mesmo sistema</span></div>
+      <div><b>0</b><span>instalação — abre no navegador</span></div>
+      <div><b>100%</b><span>com a cara da sua clínica</span></div>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="container">
+    <div class="cab-sec">
+      <div class="et">O problema</div>
+      <h2>Caderno, grupo de WhatsApp e planilha não aguentam mais</h2>
+      <p>Quem atende sabe: a informação existe, mas está espalhada. E na hora que alguém pede um relatório, começa a garimpagem.</p>
+    </div>
+    <div class="dores">
+      <div class="dor"><b>A foto sumiu na galeria</b><span>A evolução do paciente vira rolagem infinita no celular.</span></div>
+      <div class="dor"><b>Ninguém lembra do combinado</b><span>Quantas sessões faltam? O que foi feito na terceira? Foi pago?</span></div>
+      <div class="dor"><b>Contrato no papel</b><span>Imprimir, assinar, fotografar, procurar depois. Quando acha.</span></div>
+      <div class="dor"><b>Cobrança esquecida</b><span>O atendimento foi feito, mas nunca entrou na conta do mês.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="cinza" id="recursos">
+  <div class="container">
+    <div class="cab-sec">
+      <div class="et">Recursos</div>
+      <h2>Nove módulos que conversam entre si</h2>
+      <p>Você registra uma vez. O relatório, a cobrança e o histórico saem sozinhos.</p>
+    </div>
+    <div class="grade">
+      <div class="card"><div class="ic">📋</div><h3>Prontuário completo</h3>
+        <p>Dados do paciente, alergias em destaque, sinais vitais, procedimentos, medicamentos aplicados e receitados, materiais e fotos de cada atendimento.</p></div>
+      <div class="card"><div class="ic">🗓️</div><h3>Agenda</h3>
+        <p>Agendar, confirmar, remarcar e cancelar com motivo registrado. Mensagem pronta no WhatsApp a cada mudança.</p></div>
+      <div class="card"><div class="ic">🧩</div><h3>Tratamentos em sessões</h3>
+        <p>Venda um pacote de 10 sessões e acompanhe numa linha do tempo: o que foi feito em cada uma, com fotos, até o parecer final.</p></div>
+      <div class="card"><div class="ic">📘</div><h3>Relatórios que o paciente entende</h3>
+        <p>Relatório do dia e relatório de evolução do tratamento, em linguagem simples, com antes e depois. Sai em PDF.</p></div>
+      <div class="card"><div class="ic">📝</div><h3>Contratos assinados no celular</h3>
+        <p>Contrato de prestação de serviço e autorização de uso de imagem. O paciente lê e assina com o dedo, na hora ou por link.</p></div>
+      <div class="card"><div class="ic">🌐</div><h3>Portal do paciente</h3>
+        <p>Com CPF e um código pessoal, ele acessa laudos, contratos e relatórios pelo seu site e salva em PDF.</p></div>
+      <div class="card"><div class="ic">💰</div><h3>Financeiro</h3>
+        <p>Preços por procedimento, material e medicamento. O atendimento vira cobrança sozinho, com parcelas e baixa de pagamento.</p></div>
+      <div class="card"><div class="ic">⏱️</div><h3>Ponto da equipe</h3>
+        <p>Entrada, almoço e saída, com relatório mensal para assinar, cálculo de horas extras, faltas, férias e atestado.</p></div>
+      <div class="card"><div class="ic">🔒</div><h3>Feito para dado de saúde</h3>
+        <p>Acesso por perfil, senha forte obrigatória, backup com senha e dados do paciente separados do que a secretária vê.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="como">
+  <div class="container">
+    <div class="cab-sec">
+      <div class="et">Como funciona</div>
+      <h2>Do primeiro acesso ao primeiro relatório em um dia</h2>
+    </div>
+    <div class="passos">
+      <div class="passo"><h3>Você recebe o código</h3>
+        <p>Chega pelo WhatsApp. Abre o sistema no celular ou no computador e digita uma única vez.</p></div>
+      <div class="passo"><h3>O sistema já é seu</h3>
+        <p>Abre com o nome, as cores e a logo da sua clínica. Nada de tela genérica com a marca de outro.</p></div>
+      <div class="passo"><h3>Cadastra e atende</h3>
+        <p>Paciente, agenda, atendimento. As fotos entram direto da câmera, sem passar pela galeria.</p></div>
+      <div class="passo"><h3>Entrega o resultado</h3>
+        <p>Relatório em PDF, contrato assinado e o portal liberado para o paciente. Tudo com a sua identidade.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="cinza">
+  <div class="container">
+    <div class="cab-sec">
+      <div class="et">Marca própria</div>
+      <h2>O mesmo sistema, com a cara de cada clínica</h2>
+      <p>Nome, cores, logo e rodapé dos documentos mudam por cliente. O paciente vê a marca de quem o atende — não a nossa.</p>
+    </div>
+    <div class="marcas">
+      <div class="mini"><div class="t" style="background:linear-gradient(135deg,#b76e79,#8e535c)">
+        <span class="b">🌸</span><span><b>Revitta Enfermagem</b><small>cuidado integral</small></span></div>
+        <div class="c"><span class="bt" style="background:#b76e79">Novo atendimento</span>
+          <div class="ln"></div><div class="ln c"></div></div></div>
+      <div class="mini"><div class="t" style="background:linear-gradient(135deg,#1f5f8b,#17496b)">
+        <span class="b">💠</span><span><b>Clínica Vida Nova</b><small>enfermagem domiciliar</small></span></div>
+        <div class="c"><span class="bt" style="background:#1f5f8b">Novo atendimento</span>
+          <div class="ln"></div><div class="ln c"></div></div></div>
+      <div class="mini"><div class="t" style="background:linear-gradient(135deg,#2f7d4f,#24603d)">
+        <span class="b">🌿</span><span><b>Espaço Saúde</b><small>feridas e estomias</small></span></div>
+        <div class="c"><span class="bt" style="background:#2f7d4f">Novo atendimento</span>
+          <div class="ln"></div><div class="ln c"></div></div></div>
+      <div class="mini"><div class="t" style="background:linear-gradient(135deg,#7b1e3a,#5d162c)">
+        <span class="b">🍷</span><span><b>Instituto Araújo</b><small>reabilitação</small></span></div>
+        <div class="c"><span class="bt" style="background:#7b1e3a">Novo atendimento</span>
+          <div class="ln"></div><div class="ln c"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="cab-sec">
+      <div class="et">Para quem</div>
+      <h2>Feito para quem atende fora do consultório grande</h2>
+    </div>
+    <div class="grade">
+      <div class="card"><div class="ic">🩺</div><h3>Enfermagem domiciliar</h3>
+        <p>Curativos, estomias, sondas e acompanhamento de feridas crônicas, com registro fotográfico da evolução.</p></div>
+      <div class="card"><div class="ic">🏡</div><h3>Home care e cuidadores</h3>
+        <p>Equipe em campo, escala, ponto e relatório para a família acompanhar o que foi feito.</p></div>
+      <div class="card"><div class="ic">💆</div><h3>Clínicas de procedimentos</h3>
+        <p>Pacotes de sessões, contrato assinado, autorização de imagem e controle do que já foi usado.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="entradas">
+  <div class="container">
+    <div class="cab-sec">
+      <div class="et">Demonstração</div>
+      <h2>Entre por três portas diferentes</h2>
+      <p>O mesmo sistema muda conforme quem abre. Experimente os três lados — tudo com dados fictícios,
+        sem cadastro e sem instalar nada.</p>
+    </div>
+    <div class="portas">
+      <div class="porta">
+        <div class="ico">👩‍⚕️</div>
+        <h3>Área da clínica</h3>
+        <div class="quem">Enfermeira responsável</div>
+        <p>Vê tudo: agenda, prontuário com fotos, tratamento em sessões, contratos assinados,
+          financeiro e o ponto da equipe. É a visão de quem é dono do negócio.</p>
+        <a class="btn ouro" href="sistema.html">▶ Entrar como Helena</a>
+      </div>
+      <div class="porta">
+        <div class="ico">💼</div>
+        <h3>Visão da secretária</h3>
+        <div class="quem">Equipe de apoio</div>
+        <p>Marca na agenda, cadastra paciente e bate o próprio ponto — mas não abre o prontuário do
+          atendimento, os tratamentos nem os contratos. Cada pessoa vê só o que precisa, como pede a LGPD.</p>
+        <div class="chave">Entre na área da clínica e clique em <b>👤 Trocar de pessoa</b>, na faixa de cima.</div>
+        <a class="btn escura" href="sistema.html">▶ Entrar e trocar de pessoa</a>
+      </div>
+      <div class="porta">
+        <div class="ico">🧑‍🦽</div>
+        <h3>Área do paciente</h3>
+        <div class="quem">Quem recebe o atendimento</div>
+        <p>O paciente abre pelo celular com o CPF e um código pessoal, lê o relatório do tratamento
+          com as fotos da evolução, salva em PDF e assina o que estiver pendente.</p>
+        <div class="chave">Paciente fictícia: CPF <b>390.533.447-05</b> · código <b>MAR-26K</b></div>
+        <a class="btn escura" href="portal.html">▶ Entrar como paciente</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PREÇOS: trocar "Sob consulta" pelos valores reais quando definir. Há 3 ocorrências de class="preco sob". -->
+<section class="cinza" id="planos">
+  <div class="container">
+    <div class="cab-sec">
+      <div class="et">Planos</div>
+      <h2>Escolha pelo tamanho da equipe</h2>
+      <p>Sem taxa de instalação e sem fidelidade. Cancelou, você continua com seus dados.</p>
+    </div>
+    <div class="planos">
+      <div class="plano">
+        <h3>Essencial</h3>
+        <div class="preco sob">Sob consulta</div>
+        <div class="obs">Para quem atende sozinho</div>
+        <ul>
+          <li>1 profissional</li>
+          <li>Pacientes e atendimentos ilimitados</li>
+          <li>Prontuário com fotos</li>
+          <li>Agenda e WhatsApp</li>
+          <li>Relatórios em PDF</li>
+          <li>Sua marca e suas cores</li>
+        </ul>
+        <a class="btn escura" href="#contato">Quero este</a>
+      </div>
+      <div class="plano destaque">
+        <span class="fita">Mais escolhido</span>
+        <h3>Profissional</h3>
+        <div class="preco sob">Sob consulta</div>
+        <div class="obs">Para quem tem secretária</div>
+        <ul>
+          <li>Tudo do Essencial</li>
+          <li>Até 3 acessos de equipe</li>
+          <li>Tratamentos em sessões</li>
+          <li>Contratos assinados no celular</li>
+          <li>Portal do paciente</li>
+          <li>Financeiro e ponto da equipe</li>
+        </ul>
+        <a class="btn ouro" href="#contato">Quero este</a>
+      </div>
+      <div class="plano">
+        <h3>Clínica</h3>
+        <div class="preco sob">Sob consulta</div>
+        <div class="obs">Para equipe em campo</div>
+        <ul>
+          <li>Tudo do Profissional</li>
+          <li>Acessos de equipe ilimitados</li>
+          <li>Banco de dados exclusivo</li>
+          <li>Site com portal do paciente</li>
+          <li>Treinamento da equipe</li>
+          <li>Suporte prioritário</li>
+        </ul>
+        <a class="btn escura" href="#contato">Falar sobre</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="duvidas">
+  <div class="container">
+    <div class="cab-sec">
+      <div class="et">Dúvidas</div>
+      <h2>O que perguntam antes de contratar</h2>
+    </div>
+    <details open><summary>Preciso instalar alguma coisa?</summary>
+      <div class="resp">Não. Abre no navegador do celular, do tablet ou do computador. Dá para colocar o atalho na tela inicial e usar como se fosse aplicativo.</div></details>
+    <details><summary>Funciona sem internet?</summary>
+      <div class="resp">A parte do atendimento continua funcionando e sincroniza quando a conexão volta. O portal do paciente e o envio de documentos precisam de internet.</div></details>
+    <details><summary>Os dados dos meus pacientes ficam com vocês?</summary>
+      <div class="resp">Não. Cada cliente tem o próprio banco de dados, separado dos demais. Os dados são seus e você pode baixar uma cópia quando quiser.</div></details>
+    <details><summary>A assinatura no celular tem valor?</summary>
+      <div class="resp">É assinatura eletrônica simples, válida entre as partes conforme a MP 2.200-2/2001. O sistema guarda data, hora, nome de quem assinou e um código de verificação do documento. Para contratos que exijam certificado digital ICP-Brasil, esse não é o caminho.</div></details>
+    <details><summary>E se eu quiser sair?</summary>
+      <div class="resp">Sem fidelidade. Você baixa a cópia completa dos seus dados e os documentos em PDF antes de encerrar.</div></details>
+    <details><summary>Dá para colocar a logo e as cores da minha clínica?</summary>
+      <div class="resp">Sim, e é assim por padrão. Nome, cores, logo e rodapé dos documentos são definidos por cliente. O paciente nunca vê a nossa marca.</div></details>
+  </div>
+</section>
+
+<section id="contato">
+  <div class="container">
+    <div class="cta">
+      <h2>Veja funcionando antes de decidir</h2>
+      <p>A demonstração está aberta, com uma clínica fictícia já cheia de pacientes, atendimentos, contratos assinados e um tratamento concluído.</p>
+      <div class="acoes">
+        <a class="btn ouro" href="#entradas">▶ Escolher por onde entrar</a>
+        <a class="btn linha" href="https://wa.me/5562998129257?text=Ol%C3%A1!%20Vi%20a%20demonstra%C3%A7%C3%A3o%20do%20Guardi%C3%A3o%20Sistemas%20e%20quero%20saber%20mais." target="_blank" rel="noopener">💬 Falar no WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="fin">
+      <div style="flex:1;min-width:230px">
+        <b>Guardião Sistemas</b>
+        <p style="margin:8px 0 0">Gestão de atendimentos para clínicas e profissionais de saúde.</p>
+      </div>
+      <div style="min-width:180px">
+        <b>Contato</b>
+        <p style="margin:8px 0 0">WhatsApp (62) 99812-9257<br>
+          <a href="mailto:oficial.respostas@gmail.com">oficial.respostas@gmail.com</a></p>
+      </div>
+      <div style="min-width:170px">
+        <b>Links</b>
+        <p style="margin:8px 0 0"><a href="sistema.html">Área da clínica</a><br>
+          <a href="portal.html">Área do paciente</a><br>
+          <a href="#planos">Planos</a><br><a href="#duvidas">Dúvidas</a></p>
+      </div>
+    </div>
+    <div class="leg">
+      Demonstração com dados fictícios, criada apenas para apresentação. Nenhuma pessoa, clínica ou atendimento
+      mostrado aqui é real. · Desenvolvido por <b>Wendel Trindade</b>
+    </div>
+  </div>
+</footer>
+
+<a class="zap" href="https://wa.me/5562998129257?text=Ol%C3%A1!%20Quero%20saber%20mais%20sobre%20o%20Guardi%C3%A3o%20Sistemas." target="_blank" rel="noopener">💬 <span>Falar agora</span></a>
+
+</body>
+</html>
